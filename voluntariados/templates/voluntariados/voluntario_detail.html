@@ -1,0 +1,80 @@
+{% extends 'voluntariados/base.html' %}
+{% block title %}{{ voluntario.nombre }} {{ voluntario.apellido }} - Voluntariados{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'inicio' %}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'voluntario_list' %}">Voluntarios</a></li>
+            <li class="breadcrumb-item active">{{ voluntario.nombre }} {{ voluntario.apellido }}</li>
+        </ol>
+    </nav>
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                {% if voluntario.foto %}
+                <img src="{{ voluntario.foto.url }}" class="card-img-top" alt="{{ voluntario.nombre }}">
+                {% else %}
+                <div class="card-img-top bg-info text-white d-flex align-items-center justify-content-center" style="height: 300px; font-size: 6rem;">
+                    <i class="fas fa-user"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h3>{{ voluntario.nombre }} {{ voluntario.apellido }}</h3>
+                    {% if voluntario.habilitado %}
+                    <span class="badge bg-success mb-3"><i class="fas fa-check me-1"></i>Habilitado</span>
+                    {% else %}
+                    <span class="badge bg-secondary mb-3"><i class="fas fa-times me-1"></i>Deshabilitado</span>
+                    {% endif %}
+                    <hr>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-id-card text-primary me-2"></i>RUT: {{ voluntario.rut }}</li>
+                        <li class="mb-2"><i class="fas fa-envelope text-primary me-2"></i><a href="mailto:{{ voluntario.email }}">{{ voluntario.email }}</a></li>
+                        <li class="mb-2"><i class="fas fa-phone text-primary me-2"></i>{{ voluntario.telefono }}</li>
+                        <li class="mb-2"><i class="fas fa-birthday-cake text-primary me-2"></i>{{ voluntario.fecha_nacimiento|date:"d/m/Y" }}</li>
+                        {% if voluntario.direccion %}<li class="mb-2"><i class="fas fa-map-marker-alt text-primary me-2"></i>{{ voluntario.direccion }}</li>{% endif %}
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'voluntario_update' voluntario.pk %}" class="btn btn-warning w-100 mb-2"><i class="fas fa-edit me-1"></i>Editar</a>
+                    <a href="{% url 'voluntario_delete' voluntario.pk %}" class="btn btn-outline-danger w-100"><i class="fas fa-trash me-1"></i>Eliminar</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header"><h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Información</h5></div>
+                <div class="card-body">
+                    {% if voluntario.habilidades %}<p><strong>Habilidades:</strong> {{ voluntario.habilidades|linebreaks }}</p>{% endif %}
+                    {% if voluntario.experiencia %}<p><strong>Experiencia:</strong> {{ voluntario.experiencia|linebreaks }}</p>{% endif %}
+                    {% if voluntario.disponibilidad %}<p><strong>Disponibilidad:</strong> {{ voluntario.disponibilidad|linebreaks }}</p>{% endif %}
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h5 class="mb-0"><i class="fas fa-history me-2"></i>Postulaciones ({{ postulaciones|length }})</h5></div>
+                <div class="card-body">
+                    {% if postulaciones %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead><tr><th>Actividad</th><th>Organización</th><th>Fecha</th><th>Estado</th></tr></thead>
+                            <tbody>
+                                {% for post in postulaciones %}
+                                <tr>
+                                    <td><a href="{% url 'actividad_detail' post.actividad.pk %}">{{ post.actividad.titulo }}</a></td>
+                                    <td>{{ post.actividad.organizacion.nombre }}</td>
+                                    <td>{{ post.fecha_postulacion|date:"d/m/Y" }}</td>
+                                    <td><span class="badge badge-{{ post.estado }}">{{ post.get_estado_display }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info mb-0"><i class="fas fa-info-circle me-2"></i>No hay postulaciones aún.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

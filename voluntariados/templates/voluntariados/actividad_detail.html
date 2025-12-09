@@ -1,0 +1,162 @@
+{% extends 'voluntariados/base.html' %}
+
+{% block title %}{{ actividad.titulo }} - Voluntariados{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'inicio' %}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'actividad_list' %}">Actividades</a></li>
+            <li class="breadcrumb-item active">{{ actividad.titulo }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Información Principal -->
+        <div class="col-lg-8 mb-4">
+            <div class="card mb-4">
+                {% if actividad.imagen %}
+                <img src="{{ actividad.imagen.url }}" class="card-img-top" alt="{{ actividad.titulo }}">
+                {% else %}
+                <div class="card-img-top bg-success text-white d-flex align-items-center justify-content-center" 
+                     style="height: 300px; font-size: 6rem;">
+                    <i class="fas fa-hand-holding-heart"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h2 class="card-title">{{ actividad.titulo }}</h2>
+                    <p class="text-muted mb-3">
+                        <i class="fas fa-building me-1"></i>
+                        <a href="{% url 'organizacion_detail' actividad.organizacion.pk %}">
+                            {{ actividad.organizacion.nombre }}
+                        </a>
+                    </p>
+                    
+                    <span class="badge badge-{{ actividad.estado }} mb-3">{{ actividad.get_estado_display }}</span>
+                    
+                    <hr>
+                    
+                    <h5><i class="fas fa-info-circle me-2"></i>Descripción</h5>
+                    <p>{{ actividad.descripcion|linebreaks }}</p>
+                    
+                    {% if actividad.requisitos %}
+                    <hr>
+                    <h5><i class="fas fa-check-circle me-2"></i>Requisitos</h5>
+                    <p>{{ actividad.requisitos|linebreaks }}</p>
+                    {% endif %}
+                    
+                    {% if actividad.beneficios %}
+                    <hr>
+                    <h5><i class="fas fa-gift me-2"></i>Beneficios</h5>
+                    <p>{{ actividad.beneficios|linebreaks }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Postulaciones -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2"></i>
+                        Postulaciones ({{ postulaciones|length }})
+                    </h5>
+                    <a href="{% url 'postulacion_create' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus me-1"></i>Nueva Postulación
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if postulaciones %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Voluntario</th>
+                                    <th>Fecha Postulación</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for post in postulaciones %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'voluntario_detail' post.voluntario.pk %}">
+                                            {{ post.voluntario.nombre }} {{ post.voluntario.apellido }}
+                                        </a>
+                                    </td>
+                                    <td>{{ post.fecha_postulacion|date:"d/m/Y H:i" }}</td>
+                                    <td><span class="badge badge-{{ post.estado }}">{{ post.get_estado_display }}</span></td>
+                                    <td>
+                                        <a href="{% url 'postulacion_detail' post.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Aún no hay postulaciones para esta actividad.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Información Lateral -->
+        <div class="col-lg-4">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-calendar me-2"></i>Detalles</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <strong><i class="fas fa-calendar-alt text-primary me-2"></i>Fecha Inicio:</strong><br>
+                            {{ actividad.fecha_inicio|date:"d/m/Y H:i" }}
+                        </li>
+                        {% if actividad.fecha_fin %}
+                        <li class="mb-3">
+                            <strong><i class="fas fa-calendar-check text-primary me-2"></i>Fecha Fin:</strong><br>
+                            {{ actividad.fecha_fin|date:"d/m/Y H:i" }}
+                        </li>
+                        {% endif %}
+                        <li class="mb-3">
+                            <strong><i class="fas fa-map-marker-alt text-primary me-2"></i>Ubicación:</strong><br>
+                            {{ actividad.ubicacion }}
+                        </li>
+                        <li class="mb-3">
+                            <strong><i class="fas fa-users text-primary me-2"></i>Cupos:</strong><br>
+                            {{ actividad.cupos_disponibles }} de {{ actividad.cupos_totales }} disponibles
+                            <div class="progress mt-2">
+                                {% widthratio actividad.cupos_disponibles actividad.cupos_totales 100 as porcentaje %}
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     style="width: {{ porcentaje }}%">
+                                    {{ porcentaje }}%
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <small class="text-muted">
+                                <i class="fas fa-clock me-1"></i>Creada el {{ actividad.created_at|date:"d/m/Y" }}
+                            </small>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'actividad_update' actividad.pk %}" class="btn btn-warning w-100 mb-2">
+                        <i class="fas fa-edit me-1"></i>Editar
+                    </a>
+                    <a href="{% url 'actividad_delete' actividad.pk %}" class="btn btn-outline-danger w-100">
+                        <i class="fas fa-trash me-1"></i>Eliminar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

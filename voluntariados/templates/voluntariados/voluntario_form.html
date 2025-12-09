@@ -1,0 +1,195 @@
+{% extends 'voluntariados/base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}Editar Voluntario{% else %}Nuevo Voluntario{% endif %} - Voluntariados{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user me-2"></i>
+                        {% if object %}Editar Voluntario{% else %}Registrarse como Voluntario{% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            {{ form.non_field_errors }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Sección RUT -->
+                        <div class="row mb-3">
+                            <div class="col-md-7">
+                                <label for="{{ form.rut.id_for_label }}" class="form-label">
+                                    {{ form.rut.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.rut }}
+                                {% if form.rut.errors %}
+                                    {% for error in form.rut.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                                <small class="form-text text-muted">{{ form.rut.help_text }}</small>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="{{ form.digito_verificador.id_for_label }}" class="form-label">
+                                    {{ form.digito_verificador.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.digito_verificador }}
+                                {% if form.digito_verificador.errors %}
+                                    {% for error in form.digito_verificador.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                                <small class="form-text text-muted">{{ form.digito_verificador.help_text }}</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Sección Datos Personales -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.nombre.id_for_label }}" class="form-label">
+                                    {{ form.nombre.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.nombre }}
+                                {% if form.nombre.errors %}
+                                    {% for error in form.nombre.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.apellido.id_for_label }}" class="form-label">
+                                    {{ form.apellido.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.apellido }}
+                                {% if form.apellido.errors %}
+                                    {% for error in form.apellido.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">
+                                    {{ form.email.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    {% for error in form.email.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.fecha_nacimiento.id_for_label }}" class="form-label">
+                                    {{ form.fecha_nacimiento.label }}
+                                </label>
+                                {{ form.fecha_nacimiento }}
+                                {% if form.fecha_nacimiento.errors %}
+                                    {% for error in form.fecha_nacimiento.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                                <small class="form-text text-muted">{{ form.fecha_nacimiento.help_text }}</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Sección Contacto -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.telefono.id_for_label }}" class="form-label">
+                                    {{ form.telefono.label }}
+                                </label>
+                                {{ form.telefono }}
+                                {% if form.telefono.errors %}
+                                    {% for error in form.telefono.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                                <small class="form-text text-muted">{{ form.telefono.help_text }}</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.direccion.id_for_label }}" class="form-label">
+                                    {{ form.direccion.label }}
+                                </label>
+                                {{ form.direccion }}
+                                {% if form.direccion.errors %}
+                                    {% for error in form.direccion.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Sección Habilidades y Experiencia -->
+                        <div class="mb-3">
+                            <label for="{{ form.habilidades.id_for_label }}" class="form-label">
+                                {{ form.habilidades.label }}
+                            </label>
+                            {{ form.habilidades }}
+                            {% if form.habilidades.errors %}
+                                {% for error in form.habilidades.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.experiencia.id_for_label }}" class="form-label">
+                                {{ form.experiencia.label }}
+                            </label>
+                            {{ form.experiencia }}
+                            {% if form.experiencia.errors %}
+                                {% for error in form.experiencia.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.disponibilidad.id_for_label }}" class="form-label">
+                                {{ form.disponibilidad.label }}
+                            </label>
+                            {{ form.disponibilidad }}
+                            {% if form.disponibilidad.errors %}
+                                {% for error in form.disponibilidad.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            {{ form.habilitado }}
+                            <label class="form-check-label" for="{{ form.habilitado.id_for_label }}">
+                                {{ form.habilitado.label }}
+                            </label>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'voluntario_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i> 
+                                {% if object %}Actualizar{% else %}Registrarse{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

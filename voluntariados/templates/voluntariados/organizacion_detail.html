@@ -1,0 +1,141 @@
+{% extends 'voluntariados/base.html' %}
+
+{% block title %}{{ organizacion.nombre }} - Voluntariados{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'inicio' %}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'organizacion_list' %}">Organizaciones</a></li>
+            <li class="breadcrumb-item active">{{ organizacion.nombre }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Información Principal -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                {% if organizacion.logo %}
+                <img src="{{ organizacion.logo.url }}" class="card-img-top" alt="{{ organizacion.nombre }}">
+                {% else %}
+                <div class="card-img-top bg-primary text-white d-flex align-items-center justify-content-center" 
+                     style="height: 250px; font-size: 5rem;">
+                    <i class="fas fa-building"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h3 class="card-title">{{ organizacion.nombre }}</h3>
+                    <span class="badge badge-{{ organizacion.tipo|lower }} mb-3">{{ organizacion.tipo }}</span>
+                    
+                    {% if organizacion.habilitado %}
+                    <span class="badge bg-success mb-3"><i class="fas fa-check me-1"></i>Habilitada</span>
+                    {% else %}
+                    <span class="badge bg-secondary mb-3"><i class="fas fa-times me-1"></i>Deshabilitada</span>
+                    {% endif %}
+
+                    <hr>
+
+                    <h6><i class="fas fa-info-circle me-2"></i>Información de Contacto</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-envelope text-primary me-2"></i>
+                            <a href="mailto:{{ organizacion.email }}">{{ organizacion.email }}</a>
+                        </li>
+                        {% if organizacion.telefono %}
+                        <li class="mb-2">
+                            <i class="fas fa-phone text-primary me-2"></i>
+                            <a href="tel:{{ organizacion.telefono }}">{{ organizacion.telefono }}</a>
+                        </li>
+                        {% endif %}
+                        {% if organizacion.direccion %}
+                        <li class="mb-2">
+                            <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                            {{ organizacion.direccion }}
+                        </li>
+                        {% endif %}
+                        {% if organizacion.sitio_web %}
+                        <li class="mb-2">
+                            <i class="fas fa-globe text-primary me-2"></i>
+                            <a href="{{ organizacion.sitio_web }}" target="_blank">{{ organizacion.sitio_web }}</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+
+                    <hr>
+
+                    <p class="text-muted small mb-0">
+                        <i class="fas fa-calendar me-1"></i>Registrada el {{ organizacion.created_at|date:"d/m/Y" }}
+                    </p>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'organizacion_update' organizacion.pk %}" class="btn btn-warning w-100 mb-2">
+                        <i class="fas fa-edit me-1"></i>Editar
+                    </a>
+                    <a href="{% url 'organizacion_delete' organizacion.pk %}" class="btn btn-outline-danger w-100">
+                        <i class="fas fa-trash me-1"></i>Eliminar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Descripción y Actividades -->
+        <div class="col-lg-8">
+            <!-- Descripción -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>Descripción</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ organizacion.descripcion|linebreaks }}</p>
+                </div>
+            </div>
+
+            <!-- Actividades -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-calendar-check me-2"></i>Actividades ({{ actividades|length }})</h5>
+                    <a href="{% url 'actividad_create' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus me-1"></i>Nueva Actividad
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if actividades %}
+                    <div class="list-group">
+                        {% for actividad in actividades %}
+                        <a href="{% url 'actividad_detail' actividad.pk %}" 
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">{{ actividad.titulo }}</h6>
+                                    <p class="mb-1 text-muted small">{{ actividad.descripcion|truncatewords:15 }}</p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>{{ actividad.fecha_inicio|date:"d/m/Y" }}
+                                        {% if actividad.fecha_fin %}
+                                        - {{ actividad.fecha_fin|date:"d/m/Y" }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge badge-{{ actividad.estado }}">{{ actividad.get_estado_display }}</span>
+                                    <br>
+                                    <small class="text-muted">
+                                        {{ actividad.cupos_disponibles }}/{{ actividad.cupos_totales }} cupos
+                                    </small>
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Esta organización aún no tiene actividades publicadas.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

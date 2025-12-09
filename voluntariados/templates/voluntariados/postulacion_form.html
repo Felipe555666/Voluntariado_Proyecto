@@ -1,0 +1,92 @@
+{% extends 'voluntariados/base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}Editar Postulación{% else %}Nueva Postulación{% endif %} - Voluntariados{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-file-signature me-2"></i>
+                        {% if object %}Editar Postulación{% else %}Nueva Postulación{% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            {{ form.non_field_errors }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.actividad.id_for_label }}" class="form-label">
+                                    {{ form.actividad.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.actividad }}
+                                {% if form.actividad.errors %}
+                                    {% for error in form.actividad.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.voluntario.id_for_label }}" class="form-label">
+                                    {{ form.voluntario.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.voluntario }}
+                                {% if form.voluntario.errors %}
+                                    {% for error in form.voluntario.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.mensaje.id_for_label }}" class="form-label">
+                                {{ form.mensaje.label }}
+                            </label>
+                            {{ form.mensaje }}
+                            {% if form.mensaje.errors %}
+                                {% for error in form.mensaje.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.estado.id_for_label }}" class="form-label">
+                                {{ form.estado.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.estado }}
+                            {% if form.estado.errors %}
+                                {% for error in form.estado.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'postulacion_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i> 
+                                {% if object %}Actualizar{% else %}Postular{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'voluntariados/base.html' %}
+
+{% block title %}Voluntarios - Voluntariados{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-users me-2"></i>Voluntarios</h1>
+        <a href="{% url 'voluntario_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i>Nuevo Voluntario
+        </a>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label">Buscar</label>
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Nombre, apellido, email, RUT..." value="{{ search }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Estado</label>
+                    <select name="habilitado" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="true" {% if habilitado_filter == 'true' %}selected{% endif %}>Habilitados</option>
+                        <option value="false" {% if habilitado_filter == 'false' %}selected{% endif %}>Deshabilitados</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-1"></i>Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if voluntarios %}
+    <div class="row">
+        {% for vol in voluntarios %}
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card h-100 hover-card text-center">
+                {% if vol.foto %}
+                <img src="{{ vol.foto.url }}" class="card-img-top" alt="{{ vol.nombre }}" style="height: 250px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-info text-white d-flex align-items-center justify-content-center" 
+                     style="height: 250px; font-size: 5rem;">
+                    <i class="fas fa-user"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ vol.nombre }} {{ vol.apellido }}</h5>
+                    <p class="text-muted small mb-2">RUT: {{ vol.rut }}</p>
+                    <p class="text-muted small">{{ vol.email }}</p>
+                    {% if vol.habilitado %}
+                    <span class="badge bg-success"><i class="fas fa-check"></i> Habilitado</span>
+                    {% else %}
+                    <span class="badge bg-secondary"><i class="fas fa-times"></i> Deshabilitado</span>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="btn-group w-100">
+                        <a href="{% url 'voluntario_detail' vol.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{% url 'voluntario_update' vol.pk %}" class="btn btn-sm btn-outline-warning">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'voluntario_delete' vol.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+    <nav aria-label="Paginación">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page=1{% if search %}&search={{ search }}{% endif %}{% if habilitado_filter %}&habilitado={{ habilitado_filter }}{% endif %}">Primera</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if habilitado_filter %}&habilitado={{ habilitado_filter }}{% endif %}">Anterior</a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if habilitado_filter %}&habilitado={{ habilitado_filter }}{% endif %}">Siguiente</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}{% if habilitado_filter %}&habilitado={{ habilitado_filter }}{% endif %}">Última</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i>No se encontraron voluntarios con los filtros aplicados.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

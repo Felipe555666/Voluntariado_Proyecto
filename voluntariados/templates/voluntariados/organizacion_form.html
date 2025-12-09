@@ -1,0 +1,190 @@
+{% extends 'voluntariados/base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}Editar Organización{% else %}Nueva Organización{% endif %} - Voluntariados{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'inicio' %}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'organizacion_list' %}">Organizaciones</a></li>
+            <li class="breadcrumb-item active">
+                {% if object %}Editar{% else %}Nueva{% endif %}
+            </li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-building me-2"></i>
+                        {% if object %}Editar Organización{% else %}Nueva Organización{% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Errores generales -->
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                        {% endif %}
+
+                        <div class="row">
+                            <!-- Nombre -->
+                            <div class="col-md-8 mb-3">
+                                <label for="{{ form.nombre.id_for_label }}" class="form-label">
+                                    Nombre <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" 
+                                       class="form-control {% if form.nombre.errors %}is-invalid{% endif %}" 
+                                       id="{{ form.nombre.id_for_label }}"
+                                       name="{{ form.nombre.name }}" 
+                                       value="{{ form.nombre.value|default:'' }}"
+                                       required>
+                                {% if form.nombre.errors %}
+                                <div class="invalid-feedback">{{ form.nombre.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Tipo -->
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.tipo.id_for_label }}" class="form-label">
+                                    Tipo <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select {% if form.tipo.errors %}is-invalid{% endif %}" 
+                                        id="{{ form.tipo.id_for_label }}"
+                                        name="{{ form.tipo.name }}" 
+                                        required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="ong" {% if form.tipo.value == 'ong' %}selected{% endif %}>ONG</option>
+                                    <option value="fundacion" {% if form.tipo.value == 'fundacion' %}selected{% endif %}>Fundación</option>
+                                    <option value="empresa" {% if form.tipo.value == 'empresa' %}selected{% endif %}>Empresa</option>
+                                    <option value="gobierno" {% if form.tipo.value == 'gobierno' %}selected{% endif %}>Gobierno</option>
+                                    <option value="comunidad" {% if form.tipo.value == 'comunidad' %}selected{% endif %}>Comunidad</option>
+                                    <option value="otro" {% if form.tipo.value == 'otro' %}selected{% endif %}>Otro</option>
+                                </select>
+                                {% if form.tipo.errors %}
+                                <div class="invalid-feedback">{{ form.tipo.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Descripción -->
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.descripcion.id_for_label }}" class="form-label">
+                                    Descripción <span class="text-danger">*</span>
+                                </label>
+                                <textarea class="form-control {% if form.descripcion.errors %}is-invalid{% endif %}" 
+                                          id="{{ form.descripcion.id_for_label }}"
+                                          name="{{ form.descripcion.name }}" 
+                                          rows="4" 
+                                          required>{{ form.descripcion.value|default:'' }}</textarea>
+                                {% if form.descripcion.errors %}
+                                <div class="invalid-feedback">{{ form.descripcion.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Dirección -->
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.direccion.id_for_label }}" class="form-label">
+                                    Dirección
+                                </label>
+                                <input type="text" 
+                                       class="form-control {% if form.direccion.errors %}is-invalid{% endif %}" 
+                                       id="{{ form.direccion.id_for_label }}"
+                                       name="{{ form.direccion.name }}" 
+                                       value="{{ form.direccion.value|default:'' }}">
+                                {% if form.direccion.errors %}
+                                <div class="invalid-feedback">{{ form.direccion.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">
+                                    Email <span class="text-danger">*</span>
+                                </label>
+                                <input type="email" 
+                                       class="form-control {% if form.email.errors %}is-invalid{% endif %}" 
+                                       id="{{ form.email.id_for_label }}"
+                                       name="{{ form.email.name }}" 
+                                       value="{{ form.email.value|default:'' }}"
+                                       required>
+                                {% if form.email.errors %}
+                                <div class="invalid-feedback">{{ form.email.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Teléfono -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.telefono.id_for_label }}" class="form-label">
+                                    Teléfono
+                                </label>
+                                <input type="tel" 
+                                       class="form-control {% if form.telefono.errors %}is-invalid{% endif %}" 
+                                       id="{{ form.telefono.id_for_label }}"
+                                       name="{{ form.telefono.name }}" 
+                                       value="{{ form.telefono.value|default:'' }}"
+                                       placeholder="+56912345678">
+                                {% if form.telefono.errors %}
+                                <div class="invalid-feedback">{{ form.telefono.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Sitio Web -->
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.sitio_web.id_for_label }}" class="form-label">
+                                    Sitio Web
+                                </label>
+                                <input type="url" 
+                                       class="form-control {% if form.sitio_web.errors %}is-invalid{% endif %}" 
+                                       id="{{ form.sitio_web.id_for_label }}"
+                                       name="{{ form.sitio_web.name }}" 
+                                       value="{{ form.sitio_web.value|default:'' }}"
+                                       placeholder="https://www.ejemplo.cl">
+                                {% if form.sitio_web.errors %}
+                                <div class="invalid-feedback">{{ form.sitio_web.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Habilitado -->
+                            <div class="col-12 mb-3">
+                                <div class="form-check">
+                                    <input type="checkbox" 
+                                           class="form-check-input {% if form.habilitado.errors %}is-invalid{% endif %}" 
+                                           id="{{ form.habilitado.id_for_label }}"
+                                           name="{{ form.habilitado.name }}" 
+                                           {% if form.habilitado.value %}checked{% endif %}>
+                                    <label class="form-check-label" for="{{ form.habilitado.id_for_label }}">
+                                        Organización habilitada
+                                    </label>
+                                    {% if form.habilitado.errors %}
+                                    <div class="invalid-feedback">{{ form.habilitado.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botones -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'organizacion_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Volver
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>
+                                {% if object %}Actualizar{% else %}Crear{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

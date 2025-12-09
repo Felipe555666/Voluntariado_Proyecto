@@ -1,0 +1,101 @@
+{% extends 'voluntariados/base.html' %}
+{% block title %}Postulaciones - Voluntariados{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-file-signature me-2"></i>Postulaciones</h1>
+        <a href="{% url 'postulacion_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Nueva Postulación</a>
+    </div>
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Voluntario</label>
+                    <select name="voluntario" class="form-select">
+                        <option value="">Todos</option>
+                        {% for vol in voluntarios %}
+                        <option value="{{ vol.pk }}" {% if voluntario_filter == vol.pk|stringformat:"s" %}selected{% endif %}>{{ vol.nombre }} {{ vol.apellido }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Actividad</label>
+                    <select name="actividad" class="form-select">
+                        <option value="">Todas</option>
+                        {% for act in actividades %}
+                        <option value="{{ act.pk }}" {% if actividad_filter == act.pk|stringformat:"s" %}selected{% endif %}>{{ act.titulo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todos</option>
+                        {% for estado in estados %}
+                        <option value="{{ estado }}" {% if estado_filter == estado %}selected{% endif %}>{{ estado|capfirst }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i>Filtrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% if postulaciones %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Voluntario</th>
+                            <th>Actividad</th>
+                            <th>Organización</th>
+                            <th>Fecha Postulación</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for post in postulaciones %}
+                        <tr>
+                            <td><a href="{% url 'voluntario_detail' post.voluntario.pk %}">{{ post.voluntario.nombre }} {{ post.voluntario.apellido }}</a></td>
+                            <td><a href="{% url 'actividad_detail' post.actividad.pk %}">{{ post.actividad.titulo|truncatewords:5 }}</a></td>
+                            <td>{{ post.actividad.organizacion.nombre }}</td>
+                            <td>{{ post.fecha_postulacion|date:"d/m/Y H:i" }}</td>
+                            <td><span class="badge badge-{{ post.estado }}">{{ post.get_estado_display }}</span></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'postulacion_detail' post.pk %}" class="btn btn-outline-primary"><i class="fas fa-eye"></i></a>
+                                    <a href="{% url 'postulacion_update' post.pk %}" class="btn btn-outline-warning"><i class="fas fa-edit"></i></a>
+                                    <a href="{% url 'postulacion_delete' post.pk %}" class="btn btn-outline-danger"><i class="fas fa-trash"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% if is_paginated %}
+    <nav aria-label="Paginación" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page=1{% if voluntario_filter %}&voluntario={{ voluntario_filter }}{% endif %}{% if actividad_filter %}&actividad={{ actividad_filter }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}">Primera</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if voluntario_filter %}&voluntario={{ voluntario_filter }}{% endif %}{% if actividad_filter %}&actividad={{ actividad_filter }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}">Anterior</a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if voluntario_filter %}&voluntario={{ voluntario_filter }}{% endif %}{% if actividad_filter %}&actividad={{ actividad_filter }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}">Siguiente</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if voluntario_filter %}&voluntario={{ voluntario_filter }}{% endif %}{% if actividad_filter %}&actividad={{ actividad_filter }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}">Última</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>No se encontraron postulaciones con los filtros aplicados.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'voluntariados/base.html' %}
+
+{% block title %}Actividades - Voluntariados{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-calendar-check me-2"></i>Actividades</h1>
+        <a href="{% url 'actividad_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i>Nueva Actividad
+        </a>
+    </div>
+
+    <!-- Filtros y Búsqueda -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3" id="filterForm">
+                <div class="col-md-3">
+                    <label class="form-label">Buscar</label>
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Título, descripción..." 
+                           value="{{ search }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Organización</label>
+                    <select name="organizacion" class="form-select">
+                        <option value="">Todas</option>
+                        {% for org in organizaciones %}
+                        <option value="{{ org.pk }}" {% if organizacion_filter == org.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ org.nombre }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todos</option>
+                        {% for estado in estados %}
+                        <option value="{{ estado }}" {% if estado_filter == estado %}selected{% endif %}>
+                            {{ estado|capfirst }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Cupos</label>
+                    <select name="con_cupos" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="true" {% if con_cupos_filter == 'true' %}selected{% endif %}>Con cupos</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-1"></i>Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Actividades -->
+    {% if actividades %}
+    <div class="row">
+        {% for act in actividades %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 hover-card">
+                {% if act.imagen %}
+                <img src="{{ act.imagen.url }}" class="card-img-top" alt="{{ act.titulo }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-success text-white d-flex align-items-center justify-content-center" 
+                     style="height: 200px; font-size: 4rem;">
+                    <i class="fas fa-hand-holding-heart"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ act.titulo }}</h5>
+                    <p class="text-muted small mb-2">
+                        <i class="fas fa-building me-1"></i>{{ act.organizacion.nombre }}
+                    </p>
+                    <p class="card-text text-muted small">
+                        {{ act.descripcion|truncatewords:20 }}
+                    </p>
+                    <div class="mb-2">
+                        <span class="badge badge-{{ act.estado }}">{{ act.get_estado_display }}</span>
+                    </div>
+                    <div class="small text-muted mb-3">
+                        <i class="fas fa-calendar me-1"></i>
+                        {{ act.fecha_inicio|date:"d/m/Y" }}
+                        {% if act.fecha_fin %}
+                        - {{ act.fecha_fin|date:"d/m/Y" }}
+                        {% endif %}
+                        <br>
+                        <i class="fas fa-map-marker-alt me-1"></i>{{ act.ubicacion|truncatewords:5 }}<br>
+                        <i class="fas fa-users me-1"></i>
+                        {{ act.cupos_disponibles }}/{{ act.cupos_totales }} cupos disponibles
+                        {% if act.cupos_disponibles > 0 %}
+                        <span class="badge bg-success">Disponible</span>
+                        {% else %}
+                        <span class="badge bg-danger">Completo</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="btn-group w-100" role="group">
+                        <a href="{% url 'actividad_detail' act.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>Ver
+                        </a>
+                        <a href="{% url 'actividad_update' act.pk %}" class="btn btn-sm btn-outline-warning">
+                            <i class="fas fa-edit me-1"></i>Editar
+                        </a>
+                        <a href="{% url 'actividad_delete' act.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash me-1"></i>Eliminar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Paginación -->
+    {% if is_paginated %}
+    <nav aria-label="Paginación">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1{% if search %}&search={{ search }}{% endif %}{% if organizacion_filter %}&organizacion={{ organizacion_filter }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}{% if con_cupos_filter %}&con_cupos={{ con_cupos_filter }}{% endif %}">Primera</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if organizacion_filter %}&organizacion={{ organizacion_filter }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}{% if con_cupos_filter %}&con_cupos={{ con_cupos_filter }}{% endif %}">Anterior</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">
+                    Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                </span>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if organizacion_filter %}&organizacion={{ organizacion_filter }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}{% if con_cupos_filter %}&con_cupos={{ con_cupos_filter }}{% endif %}">Siguiente</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}{% if organizacion_filter %}&organizacion={{ organizacion_filter }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}{% if con_cupos_filter %}&con_cupos={{ con_cupos_filter }}{% endif %}">Última</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i>No se encontraron actividades con los filtros aplicados.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

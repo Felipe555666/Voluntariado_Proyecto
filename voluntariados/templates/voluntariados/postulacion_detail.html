@@ -1,0 +1,118 @@
+{% extends 'voluntariados/base.html' %}
+{% block title %}Postulación #{{ postulacion.pk }} - Voluntariados{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'inicio' %}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'postulacion_list' %}">Postulaciones</a></li>
+            <li class="breadcrumb-item active">Postulación #{{ postulacion.pk }}</li>
+        </ol>
+    </nav>
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header"><h4 class="mb-0"><i class="fas fa-file-signature me-2"></i>Detalles de la Postulación</h4></div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-user me-2 text-primary"></i>Voluntario</h6>
+                            <p><a href="{% url 'voluntario_detail' postulacion.voluntario.pk %}">{{ postulacion.voluntario.nombre }} {{ postulacion.voluntario.apellido }}</a></p>
+                            <p class="text-muted small mb-0">
+                                <i class="fas fa-envelope me-1"></i>{{ postulacion.voluntario.email }}<br>
+                                <i class="fas fa-phone me-1"></i>{{ postulacion.voluntario.telefono }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-calendar-check me-2 text-primary"></i>Actividad</h6>
+                            <p><a href="{% url 'actividad_detail' postulacion.actividad.pk %}">{{ postulacion.actividad.titulo }}</a></p>
+                            <p class="text-muted small mb-0">
+                                <i class="fas fa-building me-1"></i>{{ postulacion.actividad.organizacion.nombre }}<br>
+                                <i class="fas fa-map-marker-alt me-1"></i>{{ postulacion.actividad.ubicacion }}
+                            </p>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <h6><i class="fas fa-comment me-2 text-primary"></i>Mensaje</h6>
+                        <p>{{ postulacion.mensaje|linebreaks|default:"Sin mensaje" }}</p>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h6><i class="fas fa-info-circle me-2 text-primary"></i>Estado</h6>
+                            <span class="badge badge-{{ postulacion.estado }} fs-6">{{ postulacion.get_estado_display }}</span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6><i class="fas fa-calendar me-2 text-primary"></i>Fecha Postulación</h6>
+                            <p class="mb-0">{{ postulacion.fecha_postulacion|date:"d/m/Y H:i" }}</p>
+                        </div>
+                    </div>
+                    {% if postulacion.calificacion %}
+                    <hr>
+                    <div class="mb-3">
+                        <h6><i class="fas fa-star me-2 text-warning"></i>Calificación</h6>
+                        <p class="mb-0">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= postulacion.calificacion %}
+                                <i class="fas fa-star text-warning"></i>
+                                {% else %}
+                                <i class="far fa-star text-muted"></i>
+                                {% endif %}
+                            {% endfor %}
+                            ({{ postulacion.calificacion }}/5)
+                        </p>
+                    </div>
+                    {% endif %}
+                    {% if postulacion.comentarios %}
+                    <hr>
+                    <div class="mb-3">
+                        <h6><i class="fas fa-comments me-2 text-primary"></i>Comentarios</h6>
+                        <p class="mb-0">{{ postulacion.comentarios|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'postulacion_list' %}" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i>Volver</a>
+                        <div>
+                            <a href="{% url 'postulacion_update' postulacion.pk %}" class="btn btn-warning me-2"><i class="fas fa-edit me-1"></i>Editar</a>
+                            <a href="{% url 'postulacion_delete' postulacion.pk %}" class="btn btn-danger"><i class="fas fa-trash me-1"></i>Eliminar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header"><h5 class="mb-0"><i class="fas fa-tasks me-2"></i>Acciones</h5></div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if postulacion.estado == 'pendiente' %}
+                        <button class="btn btn-success" onclick="alert('Funcionalidad disponible en la API')">
+                            <i class="fas fa-check me-1"></i>Aceptar Postulación
+                        </button>
+                        <button class="btn btn-danger" onclick="alert('Funcionalidad disponible en la API')">
+                            <i class="fas fa-times me-1"></i>Rechazar Postulación
+                        </button>
+                        {% endif %}
+                        {% if postulacion.estado == 'aceptada' %}
+                        <button class="btn btn-warning" onclick="alert('Funcionalidad disponible en la API')">
+                            <i class="fas fa-ban me-1"></i>Cancelar Postulación
+                        </button>
+                        <button class="btn btn-primary" onclick="alert('Funcionalidad disponible en la API')">
+                            <i class="fas fa-check-circle me-1"></i>Marcar Completada
+                        </button>
+                        {% endif %}
+                    </div>
+                    <hr>
+                    <p class="text-muted small mb-0">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Para cambiar el estado, utiliza los endpoints de la API o edita la postulación.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
